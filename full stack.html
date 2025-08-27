@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>To-Do List App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .container {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+      width: 400px;
+    }
+    h2 { text-align: center; }
+    input, button {
+      padding: 8px;
+      margin: 5px 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      background: #4CAF50;
+      color: white;
+      border: none;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    button:hover { background: #45a049; }
+    ul { list-style: none; padding: 0; }
+    li {
+      background: #f9f9f9;
+      padding: 8px;
+      margin: 5px 0;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .actions button {
+      margin-left: 5px;
+      background: #2196F3;
+    }
+    .actions button.delete {
+      background: #f44336;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>To-Do List</h2>
+    <input type="text" id="taskInput" placeholder="Enter task">
+    <input type="date" id="dateInput">
+    <input type="time" id="timeInput">
+    <button onclick="addTask()">Add Task</button>
+
+    <ul id="taskList"></ul>
+  </div>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function addTask() {
+      const task = document.getElementById("taskInput").value;
+      const date = document.getElementById("dateInput").value;
+      const time = document.getElementById("timeInput").value;
+
+      if (task && date && time) {
+        tasks.push({ task, date, time });
+        saveTasks();
+        renderTasks();
+        document.getElementById("taskInput").value = "";
+        document.getElementById("dateInput").value = "";
+        document.getElementById("timeInput").value = "";
+      } else {
+        alert("Please fill all fields!");
+      }
+    }
+
+    function renderTasks() {
+      const list = document.getElementById("taskList");
+      list.innerHTML = "";
+      tasks.forEach((t, index) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+          ${t.task} - ${t.date} ${t.time}
+          <div class="actions">
+            <button onclick="editTask(${index})">Edit</button>
+            <button class="delete" onclick="deleteTask(${index})">Delete</button>
+          </div>
+        `;
+        list.appendChild(li);
+      });
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    function editTask(index) {
+      const newTask = prompt("Edit Task:", tasks[index].task);
+      const newDate = prompt("Edit Date (YYYY-MM-DD):", tasks[index].date);
+      const newTime = prompt("Edit Time (HH:MM):", tasks[index].time);
+
+      if (newTask && newDate && newTime) {
+        tasks[index] = { task: newTask, date: newDate, time: newTime };
+        saveTasks();
+        renderTasks();
+      } else {
+        alert("All fields are required!");
+      }
+    }
+
+    // Load tasks when page starts
+    renderTasks();
+  </script>
+</body>
+</html>
